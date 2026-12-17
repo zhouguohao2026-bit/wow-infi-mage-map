@@ -16,10 +16,10 @@
     <div class="top-row">
       <div class="brand">
         <span class="badge-alliance">联盟 · 侏儒法师</span>
-        <span class="buff-pill" title="龙头Buff + 暴风城荣耀 (+300血/+15%急速/+10回蓝)">🔥 龙头+荣耀双Buff</span>
+        <span class="buff-pill" title="龙头Buff + 暴风城荣耀 (+300血/+15%急速/+10回蓝/5秒)">🔥 龙头+荣耀双Buff</span>
       </div>
       <div class="top-actions">
-        <button id="worldMapBtn" class="btn-chip" type="button">🌍 世界总览</button>
+        <button id="worldMapBtn" class="btn-chip" type="button">🌍 大地图</button>
         <span id="flightCountBadge" class="flight-badge">🦅 0/14</span>
       </div>
     </div>
@@ -40,42 +40,70 @@
 
   <!-- 主布局 -->
   <main class="app-layout">
-    <!-- 左侧 / 上半区：真实地图交互区 -->
+    <!-- 左侧 / 上半区：大小地图随时切换交互区 -->
     <section class="map-section">
-      <div class="map-toolbar">
-        <div id="mapVariantTabs" class="variant-tabs"></div>
+      <!-- 大小地图一级切换栏 -->
+      <div class="map-mode-bar">
+        <div class="mode-switch" role="tablist" aria-label="大小地图切换">
+          <button id="modeSmallBtn" class="mode-btn active" type="button" role="tab" aria-selected="true">🗺️ 小地图 (当前区)</button>
+          <button id="modeBigBtn" class="mode-btn" type="button" role="tab" aria-selected="false">🌍 大地图 (看路线)</button>
+        </div>
         <div class="map-controls">
+          <button id="routeFocusBtn" class="btn-chip hidden" type="button" title="在大地图上切换显示全程路线或仅显示当前换图段">🎯 仅看当前段</button>
           <button id="gridToggleBtn" class="btn-chip" type="button">网格</button>
           <button id="zoomToggleBtn" class="btn-chip" type="button">🔍 放大</button>
         </div>
       </div>
 
+      <!-- 二级子地图/大陆切换栏 + 途经中转地图返回条 -->
+      <div class="map-toolbar">
+        <div id="mapVariantTabs" class="variant-tabs"></div>
+        <button id="backToStageMapBtn" class="btn-chip btn-back-map hidden" type="button">↩ 返回本阶段地图</button>
+      </div>
+
       <div id="mapViewport" class="map-viewport">
         <div id="mapCanvas" class="map-canvas">
           <img id="mapImage" class="map-image" src="./assets/maps/38.jpg" alt="区域地图" draggable="false" />
+          <svg id="routeOverlay" class="route-overlay" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div id="coordGrid" class="coord-grid hidden" aria-hidden="true"></div>
           <div id="pinLayer" class="pin-layer"></div>
         </div>
       </div>
 
-      <!-- 图例与当前选中点详情条 -->
-      <div class="legend-bar">
+      <!-- 图例 -->
+      <div id="smallLegendBar" class="legend-bar">
         <span><i class="dot dot-grind"></i>刷怪点</span>
         <span><i class="dot dot-flight"></i>联盟鸟点</span>
-        <span><i class="dot dot-transit"></i>船/地铁/路口</span>
+        <span><i class="dot dot-transit"></i>路口/船/地铁</span>
+        <span><i class="line-sample line-walk"></i>行进路线</span>
         <span id="switchHint" class="switch-hint">13级换图</span>
       </div>
 
+      <div id="bigLegendBar" class="legend-bar hidden">
+        <span><i class="line-sample line-walk"></i>跑/骑</span>
+        <span><i class="line-sample line-flight"></i>飞行</span>
+        <span><i class="line-sample line-boat"></i>坐船</span>
+        <span><i class="line-sample line-tram"></i>地铁/传送</span>
+        <span id="bigRouteHint" class="switch-hint">点数字看路线/切小地图</span>
+      </div>
+
+      <!-- 当前选中节点详情条 -->
       <div id="selectedPinCard" class="pin-card">
         <div class="pin-card-head">
           <div class="pin-title-wrap">
             <span id="pinTypeTag" class="pin-tag">刷怪点</span>
             <strong id="pinTitle">点击地图上的图标查看精确坐标</strong>
           </div>
-          <button id="copyCoordBtn" class="btn-copy hidden" type="button">复制 0, 0</button>
+          <div class="pin-card-actions">
+            <button id="jumpSmallMapBtn" class="btn-copy hidden" type="button">🗺️ 切到小地图</button>
+            <button id="copyCoordBtn" class="btn-copy hidden" type="button">复制 0, 0</button>
+          </div>
         </div>
-        <p id="pinDetail" class="pin-detail">支持双指或右上角「放大」查看地图细节，点击下方列表项也可自动定位到地图对应图标。</p>
+        <p id="pinDetail" class="pin-detail">支持右上角「放大」查看地图细节，点击下方列表项也可自动定位到地图对应图标。</p>
       </div>
+
+      <!-- 换图路线快捷指引卡（怎么来 / 怎么去下一站） -->
+      <div id="routeGuideBox" class="route-guide-box"></div>
     </section>
 
     <!-- 右侧 / 下半区：信息面板 -->
@@ -83,19 +111,15 @@
       <!-- 桌面端 Tabs（移动端由底部固定栏接管） -->
       <div class="desktop-tabs" role="tablist">
         <button class="tab-btn active" data-tab="grind" type="button">📍 刷怪坐标</button>
-        <button class="tab-btn" data-tab="transit" type="button">🦅 鸟点交通</button>
+        <button class="tab-btn" data-tab="transit" type="button">🧭 换图交通</button>
         <button class="tab-btn" data-tab="mage" type="button">❄️ 双Buff打法</button>
         <button class="tab-btn" data-tab="all" type="button">🗺️ 全程目录</button>
       </div>
 
       <div id="tabContent" class="tab-content">
-        <!-- Tab 1: 刷怪坐标 -->
         <div id="panel-grind" class="tab-panel active"></div>
-        <!-- Tab 2: 鸟点与交通 -->
         <div id="panel-transit" class="tab-panel"></div>
-        <!-- Tab 3: 双Buff法师打法 -->
         <div id="panel-mage" class="tab-panel"></div>
-        <!-- Tab 4: 全程目录 -->
         <div id="panel-all" class="tab-panel"></div>
       </div>
     </section>
@@ -108,8 +132,8 @@
       <span class="bnav-txt">刷怪坐标</span>
     </button>
     <button class="bnav-btn" data-tab="transit" type="button">
-      <span class="bnav-ico">🦅</span>
-      <span class="bnav-txt">鸟点交通</span>
+      <span class="bnav-ico">🧭</span>
+      <span class="bnav-txt">换图交通</span>
     </button>
     <button class="bnav-btn" data-tab="mage" type="button">
       <span class="bnav-ico">❄️</span>
@@ -120,22 +144,6 @@
       <span class="bnav-txt">全程目录</span>
     </button>
   </nav>
-
-  <!-- 艾泽拉斯大世界总览弹窗 -->
-  <div id="worldModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="艾泽拉斯大世界总览">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>🌍 艾泽拉斯 11–60 级全程坐标分布（点击跳转）</h3>
-        <button id="closeWorldBtn" class="btn-chip" type="button">关闭</button>
-      </div>
-      <div class="world-map-wrap">
-        <img src="./assets/maps/-1.jpg" alt="艾泽拉斯世界地图" class="map-image" />
-        <div id="worldPinLayer" class="pin-layer"></div>
-      </div>
-      <div id="worldChips" class="world-chips"></div>
-      <p class="modal-note">提示：点地图数字或下方标签，均可直接跳转到对应等级段的真实区域地图。</p>
-    </div>
-  </div>
 
   <!-- 轻提示 Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
