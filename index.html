@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>魔兽世界无限 · 侏儒法师 11–60 练级地图</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部固定控制栏 -->
+  <header class="top-bar">
+    <div class="top-row">
+      <div class="brand">
+        <span class="badge-alliance">联盟 · 侏儒法师</span>
+        <span class="buff-pill" title="龙头Buff + 暴风城荣耀 (+300血/+15%急速/+10回蓝)">🔥 龙头+荣耀双Buff</span>
+      </div>
+      <div class="top-actions">
+        <button id="worldMapBtn" class="btn-chip" type="button">🌍 世界总览</button>
+        <span id="flightCountBadge" class="flight-badge">🦅 0/14</span>
+      </div>
+    </div>
+
+    <div class="level-row">
+      <div class="stepper" aria-label="当前等级调节">
+        <button id="lvDownBtn" class="step-btn" type="button" aria-label="降一级">−</button>
+        <div class="lv-display">
+          <span class="lv-label">当前</span>
+          <span id="currentLvText" class="lv-num">Lv.11</span>
+        </div>
+        <button id="lvUpBtn" class="step-btn" type="button" aria-label="升一级">+</button>
+      </div>
+
+      <select id="stageSelect" class="stage-select" aria-label="选择练级阶段"></select>
+    </div>
+  </header>
+
+  <!-- 主布局 -->
+  <main class="app-layout">
+    <!-- 左侧 / 上半区：真实地图交互区 -->
+    <section class="map-section">
+      <div class="map-toolbar">
+        <div id="mapVariantTabs" class="variant-tabs"></div>
+        <div class="map-controls">
+          <button id="gridToggleBtn" class="btn-chip" type="button">网格</button>
+          <button id="zoomToggleBtn" class="btn-chip" type="button">🔍 放大</button>
+        </div>
+      </div>
+
+      <div id="mapViewport" class="map-viewport">
+        <div id="mapCanvas" class="map-canvas">
+          <img id="mapImage" class="map-image" src="./assets/maps/38.jpg" alt="区域地图" draggable="false" />
+          <div id="coordGrid" class="coord-grid hidden" aria-hidden="true"></div>
+          <div id="pinLayer" class="pin-layer"></div>
+        </div>
+      </div>
+
+      <!-- 图例与当前选中点详情条 -->
+      <div class="legend-bar">
+        <span><i class="dot dot-grind"></i>刷怪点</span>
+        <span><i class="dot dot-flight"></i>联盟鸟点</span>
+        <span><i class="dot dot-transit"></i>船/地铁/路口</span>
+        <span id="switchHint" class="switch-hint">13级换图</span>
+      </div>
+
+      <div id="selectedPinCard" class="pin-card">
+        <div class="pin-card-head">
+          <div class="pin-title-wrap">
+            <span id="pinTypeTag" class="pin-tag">刷怪点</span>
+            <strong id="pinTitle">点击地图上的图标查看精确坐标</strong>
+          </div>
+          <button id="copyCoordBtn" class="btn-copy hidden" type="button">复制 0, 0</button>
+        </div>
+        <p id="pinDetail" class="pin-detail">支持双指或右上角「放大」查看地图细节，点击下方列表项也可自动定位到地图对应图标。</p>
+      </div>
+    </section>
+
+    <!-- 右侧 / 下半区：信息面板 -->
+    <section class="info-section">
+      <!-- 桌面端 Tabs（移动端由底部固定栏接管） -->
+      <div class="desktop-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="grind" type="button">📍 刷怪坐标</button>
+        <button class="tab-btn" data-tab="transit" type="button">🦅 鸟点交通</button>
+        <button class="tab-btn" data-tab="mage" type="button">❄️ 双Buff打法</button>
+        <button class="tab-btn" data-tab="all" type="button">🗺️ 全程目录</button>
+      </div>
+
+      <div id="tabContent" class="tab-content">
+        <!-- Tab 1: 刷怪坐标 -->
+        <div id="panel-grind" class="tab-panel active"></div>
+        <!-- Tab 2: 鸟点与交通 -->
+        <div id="panel-transit" class="tab-panel"></div>
+        <!-- Tab 3: 双Buff法师打法 -->
+        <div id="panel-mage" class="tab-panel"></div>
+        <!-- Tab 4: 全程目录 -->
+        <div id="panel-all" class="tab-panel"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 移动端底部拇指导航栏 -->
+  <nav class="bottom-nav" aria-label="移动端主导航">
+    <button class="bnav-btn active" data-tab="grind" type="button">
+      <span class="bnav-ico">📍</span>
+      <span class="bnav-txt">刷怪坐标</span>
+    </button>
+    <button class="bnav-btn" data-tab="transit" type="button">
+      <span class="bnav-ico">🦅</span>
+      <span class="bnav-txt">鸟点交通</span>
+    </button>
+    <button class="bnav-btn" data-tab="mage" type="button">
+      <span class="bnav-ico">❄️</span>
+      <span class="bnav-txt">双Buff打法</span>
+    </button>
+    <button class="bnav-btn" data-tab="all" type="button">
+      <span class="bnav-ico">🗺️</span>
+      <span class="bnav-txt">全程目录</span>
+    </button>
+  </nav>
+
+  <!-- 艾泽拉斯大世界总览弹窗 -->
+  <div id="worldModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="艾泽拉斯大世界总览">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🌍 艾泽拉斯 11–60 级全程坐标分布（点击跳转）</h3>
+        <button id="closeWorldBtn" class="btn-chip" type="button">关闭</button>
+      </div>
+      <div class="world-map-wrap">
+        <img src="./assets/maps/-1.jpg" alt="艾泽拉斯世界地图" class="map-image" />
+        <div id="worldPinLayer" class="pin-layer"></div>
+      </div>
+      <div id="worldChips" class="world-chips"></div>
+      <p class="modal-note">提示：点地图数字或下方标签，均可直接跳转到对应等级段的真实区域地图。</p>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./data/routes.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

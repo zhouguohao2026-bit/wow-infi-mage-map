@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魔兽世界无限 · 联盟侏儒法师 11–60 级双Buff刷怪路线图</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .node-pulse {
+      animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.18); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)]">联盟 · 侏儒法师</span>
+          <span class="px-2 py-0.5 text-xs font-medium rounded border border-[var(--border)] text-[var(--muted-foreground)]">龙头Buff + 暴风城荣耀</span>
+          <span class="px-2 py-0.5 text-xs font-medium rounded border border-[var(--border)] text-[var(--muted-foreground)]">跨 +1~+2 级高速刷怪</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">11–60 级刷怪升级路线与区域分布图</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">点击地图节点或拖动等级滑块，查看当前等级该去哪张地图的哪一块、打什么怪、几级换地方。</p>
+      </div>
+
+      <!-- Level Slider -->
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 min-w-[240px] space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[var(--muted-foreground)]">当前角色等级</span>
+          <span id="levelBadge" class="font-mono font-bold text-sm text-[var(--primary)]">Lv. 11</span>
+        </div>
+        <input id="levelSlider" type="range" min="11" max="59" value="11" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono">
+          <span>11级(起点)</span>
+          <span>22级(暴风雪)</span>
+          <span>40级(小马)</span>
+          <span>60级</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid: Map + Detail Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Interactive Continent Map (7 cols) -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <h2 class="text-sm font-semibold">艾泽拉斯刷怪路线示意图（点击节点切换）</h2>
+          <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--primary)]"></span>当前推荐</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--chart-2)]"></span>东部王国</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--chart-4)]"></span>卡利姆多</span>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg id="azerothMap" viewBox="0 0 800 540" class="w-full min-w-[540px] h-auto select-none">
+            <!-- Background Continent Panels -->
+            <!-- Kalimdor (Left) -->
+            <rect x="16" y="16" width="350" height="508" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="34" y="42" fill="var(--muted-foreground)" font-size="13" font-weight="700">卡利姆多 (Kalimdor)</text>
+            <!-- Stylized Kalimdor landmass silhouette -->
+            <path d="M165,65 L230,72 L255,115 L238,165 L260,220 L248,295 L278,365 L252,445 L185,485 L125,450 L108,365 L82,290 L98,215 L88,145 L125,95 Z"
+                  fill="var(--card)" stroke="var(--border)" stroke-width="1.5" opacity="0.85" />
+
+            <!-- Eastern Kingdoms (Right) -->
+            <rect x="386" y="16" width="398" height="508" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="404" y="42" fill="var(--muted-foreground)" font-size="13" font-weight="700">东部王国 (Eastern Kingdoms)</text>
+            <!-- Stylized EK landmass silhouette -->
+            <path d="M555,62 L645,78 L668,125 L645,175 L665,225 L638,275 L672,330 L640,395 L605,475 L545,495 L505,445 L525,380 L488,335 L505,270 L535,215 L515,155 L532,95 Z"
+                  fill="var(--card)" stroke="var(--border)" stroke-width="1.5" opacity="0.85" />
+
+            <!-- Route Connector Lines (rendered by JS) -->
+            <g id="routeLines"></g>
+
+            <!-- Stormwind Anchor Marker -->
+            <g transform="translate(522, 342)">
+              <rect x="-34" y="-11" width="68" height="22" rx="6" fill="var(--card)" stroke="var(--primary)" stroke-width="1.2" />
+              <text x="0" y="4" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">暴风城★</text>
+            </g>
+
+            <!-- Zone Nodes (rendered by JS) -->
+            <g id="zoneNodes"></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Selected Stage Details (5 cols) -->
+      <aside class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <span id="stageBadge" class="inline-block px-2 py-0.5 text-xs font-mono font-bold rounded bg-[var(--primary)] text-[var(--primary-foreground)]">阶段 1 · 11–13 级</span>
+            <h2 id="stageTitle" class="text-lg font-bold mt-1.5">洛克莫丹 (Loch Modan)</h2>
+            <p id="stageContinent" class="text-xs text-[var(--muted-foreground)]">东部王国 · 换图等级：13级</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button id="prevBtn" class="px-2.5 py-1 text-xs rounded border border-[var(--border)] hover:bg-[var(--background)] cursor-pointer">上一段</button>
+            <button id="nextBtn" class="px-2.5 py-1 text-xs rounded border border-[var(--border)] hover:bg-[var(--background)] cursor-pointer">下一段</button>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">去哪一块（具体坐标/区域）</div>
+            <div id="stageArea" class="font-medium leading-relaxed"></div>
+          </div>
+
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">打什么怪（目标等级）</div>
+            <div id="stageMobs" class="font-medium leading-relaxed"></div>
+          </div>
+
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">侏儒法师 & 双Buff 打法要点</div>
+            <div id="stageTips" class="text-xs text-[var(--foreground)] leading-relaxed"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1 text-[var(--muted-foreground)]">
+            <span id="stageTransition"></span>
+            <span id="stageStyle" class="font-mono"></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Full Progression Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold">11–60 级全程路线速查表（点击任意行定位）</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">原则：始终打比自己高 1–2 级的黄/微橙怪，法术命中率稳定且经验最高</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold whitespace-nowrap">自身等级</th>
+              <th class="py-2 pr-3 font-semibold whitespace-nowrap">目标地图</th>
+              <th class="py-2 pr-3 font-semibold">具体刷怪区域</th>
+              <th class="py-2 pr-3 font-semibold">目标怪物（等级）</th>
+              <th class="py-2 font-semibold whitespace-nowrap">几级换地方</th>
+            </tr>
+          </thead>
+          <tbody id="routeTableBody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const stages = [
+      {
+        id: 1, minLv: 11, maxLv: 13, switchLv: 13,
+        zone: "洛克莫丹", en: "Loch Modan", continent: "东部王国",
+        x: 618, y: 245, lx: 635, ly: 242, anchor: "start",
+        area: "塞尔萨玛西侧石匠营地周边、银泉矿洞外围山坡",
+        mobs: "石腭怪斥候/碎颅者 (12–13级)、黑熊 (12–13级)",
+        tips: "侏儒从丹莫罗东门穿隧道直达。双Buff加持下火球/寒冰箭两三发秒一只，近身冰环拉开即可，几乎不坐地板。",
+        style: "单点极速"
+      },
+      {
+        id: 2, minLv: 13, maxLv: 15, switchLv: 15,
+        zone: "西部荒野(北)", en: "Westfall North", continent: "东部王国",
+        x: 505, y: 375, lx: 492, ly: 378, anchor: "end",
+        area: "萨丁农场周边、金海岸采石场及詹戈洛德矿洞外围",
+        mobs: "迪菲亚强盗/剥削者 (13–15级)、血牙野猪 (13–15级)",
+        tips: "从铁炉堡坐矿道地铁回暴风城（顺便补满龙头+荣耀Buff），西门出去过桥即到。人型怪掉亚麻布和零钱。",
+        style: "单点极速"
+      },
+      {
+        id: 3, minLv: 15, maxLv: 18, switchLv: 18,
+        zone: "西部荒野(南)", en: "Westfall South", continent: "东部王国",
+        x: 496, y: 406, lx: 482, ly: 412, anchor: "end",
+        area: "月溪镇外围、匕首岭及西部海岸线",
+        mobs: "迪菲亚劫掠者/巡逻兵 (16–18级)、海岸鱼人 (16–18级)",
+        tips: "月溪镇的迪菲亚劫掠者火球伤害高，利用15%急速先手抢读条或法术反制/羊掉另一只；海岸鱼人密度高，适合顺手清。",
+        style: "单点为主"
+      },
+      {
+        id: 4, minLv: 18, maxLv: 21, switchLv: 21,
+        zone: "赤脊山", en: "Redridge Mountains", continent: "东部王国",
+        x: 582, y: 355, lx: 598, ly: 352, anchor: "start",
+        area: "湖畔镇东侧止水湖沿岸、奥瑟尔伐木场及石堡外围",
+        mobs: "赤脊豺狼人/偷猎者 (19–21级)、巨型秃鹫 (19–21级)",
+        tips: "离暴风城极近，Buff快结束时炉石回城吃新Buff再飞湖畔镇。20级记得学新等级寒冰箭和闪现术。",
+        style: "单点极速"
+      },
+      {
+        id: 5, minLv: 21, maxLv: 24, switchLv: 24,
+        zone: "湿地", en: "Wetlands", continent: "东部王国",
+        x: 585, y: 205, lx: 602, ly: 202, anchor: "start",
+        area: "米奈希尔港东侧沼泽、莫斯皮爪豺狼人营地、中部迅猛龙区",
+        mobs: "莫斯皮爪豺狼人 (22–24级)、高地迅猛龙 (22–24级)",
+        tips: "22级点出【强化暴风雪】后迎来质变！如果觉得A怪容易OT或被摸到，双Buff下继续冰法单点同样飞快且零风险。",
+        style: "单点 / 初试A怪"
+      },
+      {
+        id: 6, minLv: 24, maxLv: 27, switchLv: 27,
+        zone: "暮色森林(西)", en: "Duskwood Raven Hill", continent: "东部王国",
+        x: 536, y: 392, lx: 552, ly: 396, anchor: "start",
+        area: "乌鸦岭墓地 (Raven Hill Cemetery)",
+        mobs: "骷髅战士/恐怖分子 (25–27级)、食尸鬼 (25–27级)",
+        tips: "经典法师圣地！全近战亡灵怪、刷新极快、分布集中，极适合冰环+暴风雪群A，也掉大量丝绸与灰装。",
+        style: "群A / 单点皆宜"
+      },
+      {
+        id: 7, minLv: 27, maxLv: 30, switchLv: 30,
+        zone: "暮色森林(东)", en: "Duskwood East", continent: "东部王国",
+        x: 572, y: 396, lx: 588, ly: 400, anchor: "start",
+        area: "夜色镇北侧烂果园 (The Rotting Orchard)、黎明森林外围",
+        mobs: "夜行狼人 (28–30级)、黑色破坏者 (28–29级)",
+        tips: "烂果园狼人密集但部分会冲锋，注意保持距离先手冰箭减速。30级可顺便去希尔斯布莱德南海镇北侧雪人洞。",
+        style: "单点 / 小群A"
+      },
+      {
+        id: 8, minLv: 30, maxLv: 33, switchLv: 33,
+        zone: "阿拉希高地(西)", en: "Arathi Highlands", continent: "东部王国",
+        x: 604, y: 158, lx: 622, ly: 156, anchor: "start",
+        area: "避难谷地西侧诺斯弗德农场、东部枯须峡谷外围",
+        mobs: "辛迪加公路强盗/雇佣兵 (31–33级)、枯须巨魔 (31–33级)",
+        tips: "诺斯弗德农场人型怪多且刷得快，掉落丝绸和魔纹布前序物资；注意PVP服避开部落巡逻。",
+        style: "群A / 单点"
+      },
+      {
+        id: 9, minLv: 33, maxLv: 36, switchLv: 36,
+        zone: "凄凉之地", en: "Desolace", continent: "卡利姆多",
+        x: 132, y: 295, lx: 118, ly: 298, anchor: "end",
+        area: "尼耶尔前哨站南侧科多兽坟场、雷斧堡垒外围",
+        mobs: "高地科多兽/秃鹫 (34–36级)、燃烧之刃信徒 (34–36级)",
+        tips: "人少怪多不内卷！如果不想跑卡利姆多，也可以留在阿拉希高地东南部（落锤镇外围巨魔/迅猛龙）刷到36级。",
+        style: "单点极速"
+      },
+      {
+        id: 10, minLv: 36, maxLv: 40, switchLv: 40,
+        zone: "荆棘谷 / 尘泥沼泽", en: "STV / Dustwallow", continent: "东部王国",
+        x: 562, y: 452, lx: 578, ly: 456, anchor: "start",
+        area: "荆棘谷库尔森营地/风险投资公司伐木场；或尘泥沼泽北侧海滩",
+        mobs: "风险投资公司伐木工 (37–40级)、猛虎/迅猛龙 (37–39级)",
+        tips: "人多PVP激烈就去尘泥沼泽塞拉摩北侧打鱼人/泥沼龙人。40级学千金/百金小马，移动效率大增！",
+        style: "单点 / 群A"
+      },
+      {
+        id: 11, minLv: 40, maxLv: 43, switchLv: 43,
+        zone: "荒芜之地", en: "Badlands", continent: "东部王国",
+        x: 626, y: 288, lx: 644, ly: 292, anchor: "start",
+        area: "地图中部石元素高地、西南部龙人/秃鹫营地",
+        mobs: "大型石元素 (41–43级)、荒芜秃鹫/土狼 (40–42级)",
+        tips: "石元素掉落【元素之土】，拍卖行硬通货！注意部分石元素可能偏物理或特定抗性，火球/奥术飞弹补刀很稳。",
+        style: "单点打钱"
+      },
+      {
+        id: 12, minLv: 43, maxLv: 46, switchLv: 46,
+        zone: "塔纳利斯", en: "Tanaris", continent: "卡利姆多",
+        x: 230, y: 422, lx: 248, ly: 426, anchor: "start",
+        area: "加基森东侧落帆海湾（南海海盗营地）",
+        mobs: "南海海盗/水兵/流氓 (44–46级)",
+        tips: "40–50级最肥的刷怪点之一！海盗刷新极快，掉大量魔纹布、金币和箱子；海湾里也有近战海盗群适合A怪。",
+        style: "群A / 单点"
+      },
+      {
+        id: 13, minLv: 46, maxLv: 49, switchLv: 49,
+        zone: "辛特兰", en: "The Hinterlands", continent: "东部王国",
+        x: 636, y: 122, lx: 652, ly: 122, anchor: "start",
+        area: "鹰巢山东侧山谷、隐匿石外围及祖尔法拉克/辛萨罗山脚",
+        mobs: "枯木/邪枝巨魔 (47–49级)、银鬃狼/枭兽 (46–48级)",
+        tips: "或者留在菲拉斯（羽月要塞东侧雪人洞外围）。巨魔和野兽血量适中，双Buff下15%急速点杀非常安逸。",
+        style: "单点极速"
+      },
+      {
+        id: 14, minLv: 49, maxLv: 52, switchLv: 52,
+        zone: "费伍德森林", en: "Felwood", continent: "卡利姆多",
+        x: 175, y: 135, lx: 158, ly: 132, anchor: "end",
+        area: "南部碧火谷 (Jadefire Glen) & 死木熊怪营地",
+        mobs: "碧火萨特 (50–52级)、死木熊怪 (50–52级)",
+        tips: "碧火萨特掉【恶魔布】和大量金币，熊怪可顺便刷木喉要塞声望，50级出头性价比极高。",
+        style: "单点打钱"
+      },
+      {
+        id: 15, minLv: 52, maxLv: 55, switchLv: 55,
+        zone: "西瘟疫之地(西)", en: "WPL Sorrow Hill", continent: "东部王国",
+        x: 562, y: 112, lx: 546, ly: 108, anchor: "end",
+        area: "冰风岗北侧悔恨岭 (Sorrow Hill)、费尔斯通农场",
+        mobs: "复活的亡灵/骷髅/食尸鬼 (53–55级)",
+        tips: "法师50+终极A怪圣地！全是近战亡灵怪，配合冰环+暴风雪+冰锥术一波拉4–6只，同时攒银色黎明声望与符文布。",
+        style: "暴风雪群A"
+      },
+      {
+        id: 16, minLv: 55, maxLv: 58, switchLv: 58,
+        zone: "西/东瘟疫之地", en: "WPL / EPL", continent: "东部王国",
+        x: 595, y: 92, lx: 612, ly: 86, anchor: "start",
+        area: "西瘟疫达尔松之泪/盖罗恩农场、东瘟疫玛瑞斯农场",
+        mobs: "天灾食尸鬼/瘟疫犬/亡灵法师 (56–58级)",
+        tips: "继续沿农场链条推进，避开精英巡逻。符文布与天灾石产出极高，暴风雪A怪效率拉满。",
+        style: "暴风雪群A"
+      },
+      {
+        id: 17, minLv: 58, maxLv: 60, switchLv: 60,
+        zone: "冬泉谷", en: "Winterspring", continent: "卡利姆多",
+        x: 228, y: 98, lx: 245, ly: 98, anchor: "start",
+        area: "永望镇东侧冰蓟雪人洞外围、枭兽谷",
+        mobs: "冰蓟雪人 (58–60级)、枭兽 (58–60级)",
+        tips: "最后2级冲刺！雪人掉硬甲皮和绿装，枭兽掉暗影之眼相关前序或高价灰装，稳稳冲到60级满级。",
+        style: "单点 / 群A"
+      }
+    ];
+
+    let selectedId = 1;
+
+    const slider = document.getElementById("levelSlider");
+    const levelBadge = document.getElementById("levelBadge");
+    const routeLines = document.getElementById("routeLines");
+    const zoneNodes = document.getElementById("zoneNodes");
+    const routeTableBody = document.getElementById("routeTableBody");
+
+    function findStageByLevel(lv) {
+      return stages.find(s => lv >= s.minLv && lv < s.maxLv) || stages[stages.length - 1];
+    }
+
+    function renderMap() {
+      // Lines
+      routeLines.innerHTML = "";
+      for (let i = 0; i < stages.length - 1; i++) {
+        const a = stages[i];
+        const b = stages[i + 1];
+        const sameContinent = a.continent === b.continent;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", a.x);
+        line.setAttribute("y1", a.y);
+        line.setAttribute("x2", b.x);
+        line.setAttribute("y2", b.y);
+        line.setAttribute("stroke", sameContinent ? "var(--border)" : "var(--muted-foreground)");
+        line.setAttribute("stroke-width", sameContinent ? "2" : "1.5");
+        if (!sameContinent) line.setAttribute("stroke-dasharray", "4 4");
+        line.setAttribute("opacity", "0.75");
+        routeLines.appendChild(line);
+      }
+
+      // Nodes
+      zoneNodes.innerHTML = "";
+      stages.forEach(s => {
+        const isSelected = s.id === selectedId;
+        const isEK = s.continent === "东部王国";
+        const baseColor = isSelected ? "var(--primary)" : (isEK ? "var(--chart-2)" : "var(--chart-4)");
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "cursor-pointer");
+        g.addEventListener("click", () => selectStage(s.id, true));
+
+        if (isSelected) {
+          const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          pulse.setAttribute("cx", s.x);
+          pulse.setAttribute("cy", s.y);
+          pulse.setAttribute("r", "15");
+          pulse.setAttribute("fill", "none");
+          pulse.setAttribute("stroke", "var(--primary)");
+          pulse.setAttribute("stroke-width", "2.5");
+          pulse.setAttribute("class", "node-pulse");
+          pulse.style.transformOrigin = `${s.x}px ${s.y}px`;
+          g.appendChild(pulse);
+        }
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", s.x);
+        circle.setAttribute("cy", s.y);
+        circle.setAttribute("r", isSelected ? "13" : "11");
+        circle.setAttribute("fill", baseColor);
+        circle.setAttribute("stroke", "var(--background)");
+        circle.setAttribute("stroke-width", "2");
+        g.appendChild(circle);
+
+        const num = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        num.setAttribute("x", s.x);
+        num.setAttribute("y", s.y + 4);
+        num.setAttribute("text-anchor", "middle");
+        num.setAttribute("fill", "var(--primary-foreground)");
+        num.setAttribute("font-size", "12");
+        num.setAttribute("font-weight", "700");
+        num.textContent = s.id;
+        g.appendChild(num);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", s.lx);
+        label.setAttribute("y", s.ly);
+        label.setAttribute("text-anchor", s.anchor);
+        label.setAttribute("fill", isSelected ? "var(--primary)" : "var(--foreground)");
+        label.setAttribute("font-size", "12");
+        label.setAttribute("font-weight", isSelected ? "700" : "500");
+        label.textContent = `${s.minLv}-${s.maxLv} ${s.zone}`;
+        g.appendChild(label);
+
+        zoneNodes.appendChild(g);
+      });
+    }
+
+    function renderDetails() {
+      const s = stages.find(x => x.id === selectedId);
+      document.getElementById("stageBadge").textContent = `阶段 ${s.id} · ${s.minLv}–${s.maxLv} 级`;
+      document.getElementById("stageTitle").textContent = `${s.zone} (${s.en})`;
+      document.getElementById("stageContinent").textContent = `${s.continent} · 推荐 ${s.switchLv} 级换地方`;
+      document.getElementById("stageArea").textContent = s.area;
+      document.getElementById("stageMobs").textContent = s.mobs;
+      document.getElementById("stageTips").textContent = s.tips;
+      document.getElementById("stageTransition").textContent = `到达 ${s.switchLv} 级后前往下一站`;
+      document.getElementById("stageStyle").textContent = `打法：${s.style}`;
+
+      document.getElementById("prevBtn").disabled = s.id === 1;
+      document.getElementById("nextBtn").disabled = s.id === stages.length;
+    }
+
+    function renderTable() {
+      routeTableBody.innerHTML = "";
+      stages.forEach(s => {
+        const isSelected = s.id === selectedId;
+        const tr = document.createElement("tr");
+        tr.className = `cursor-pointer transition-colors ${isSelected ? "bg-[var(--background)] font-semibold" : "hover:bg-[var(--background)]"}`;
+        tr.innerHTML = `
+          <td class="py-2.5 pr-3 font-mono whitespace-nowrap ${isSelected ? "text-[var(--primary)]" : ""}">${s.minLv}–${s.maxLv} 级</td>
+          <td class="py-2.5 pr-3 whitespace-nowrap">${s.zone}</td>
+          <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">${s.area}</td>
+          <td class="py-2.5 pr-3">${s.mobs}</td>
+          <td class="py-2.5 font-mono whitespace-nowrap text-[var(--primary)]">${s.switchLv} 级</td>
+        `;
+        tr.addEventListener("click", () => selectStage(s.id, true));
+        routeTableBody.appendChild(tr);
+      });
+    }
+
+    function selectStage(id, syncSlider) {
+      selectedId = id;
+      const s = stages.find(x => x.id === id);
+      if (syncSlider && s) {
+        slider.value = s.minLv;
+        levelBadge.textContent = `Lv. ${s.minLv}`;
+      }
+      renderMap();
+      renderDetails();
+      renderTable();
+    }
+
+    slider.addEventListener("input", (e) => {
+      const lv = parseInt(e.target.value, 10);
+      levelBadge.textContent = `Lv. ${lv}`;
+      const match = findStageByLevel(lv);
+      if (match && match.id !== selectedId) {
+        selectStage(match.id, false);
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (selectedId > 1) selectStage(selectedId - 1, true);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (selectedId < stages.length) selectStage(selectedId + 1, true);
+    });
+
+    // Initial render
+    selectStage(1, true);
+  </script>
+</body>
+</html>

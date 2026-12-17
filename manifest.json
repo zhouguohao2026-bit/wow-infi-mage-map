@@ -1,0 +1,18 @@
+{
+  "name": "魔兽世界无限 · 侏儒法师练级地图",
+  "short_name": "侏儒法师练级",
+  "description": "联盟侏儒法师 11-60 级双世界Buff刷怪路线、真实地图坐标与鸟点交通指南",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#161b22",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
